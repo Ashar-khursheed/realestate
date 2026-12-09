@@ -8,6 +8,17 @@ import { areas } from "@/lib/site";
 // Shuru mein ye areas frame mein dikhte hain (DHA City / Bahria door hain, click par fly karta hai)
 const CORE = areas.filter((a) => a.name !== "DHA City" && a.name !== "Bahria Town");
 
+// Mobile par sirf in pins ke labels hamesha dikhte hain (baaki active/tap par)
+const MAJOR = ["DHA Karachi", "Clifton"];
+
+// Content left side par hai, is liye desktop par map ko right side par focus karte hain.
+// Mobile par map ek chhota card hai — padding kam.
+function homePad(w: number) {
+  if (w <= 768) return { paddingTopLeft: [28, 28] as [number, number], paddingBottomRight: [28, 28] as [number, number] };
+  const left = w > 980 ? Math.round(w * 0.46) : 30;
+  return { paddingTopLeft: [left, 110] as [number, number], paddingBottomRight: [60, 170] as [number, number] };
+}
+
 type Props = { active: string | null; onSelect: (name: string | null) => void };
 
 export default function HeroMap({ active, onSelect }: Props) {
@@ -19,12 +30,6 @@ export default function HeroMap({ active, onSelect }: Props) {
   useEffect(() => {
     selectRef.current = onSelect;
   }, [onSelect]);
-
-  // Content left side par hai, is liye map ko right side par focus karte hain
-  const leftPad = () => {
-    const w = el.current?.clientWidth ?? 1200;
-    return w > 980 ? Math.round(w * 0.46) : 30;
-  };
 
   useEffect(() => {
     let cancelled = false;
@@ -52,11 +57,11 @@ export default function HeroMap({ active, onSelect }: Props) {
       }).addTo(m);
 
       home.current = L.latLngBounds(CORE.map((a) => [a.lat, a.lng] as [number, number]));
-      m.fitBounds(home.current, { paddingTopLeft: [leftPad(), 110], paddingBottomRight: [60, 170], animate: false });
+      m.fitBounds(home.current, { ...homePad(el.current?.clientWidth ?? 1200), animate: false });
 
       areas.forEach((a, i) => {
         const icon = L.divIcon({
-          className: "pin",
+          className: MAJOR.includes(a.name) ? "pin major" : "pin",
           html: `<span class="pin-inner" style="--d:${0.4 + i * 0.07}s"><span class="pin-dot"></span><span class="pin-label">${a.name}</span></span>`,
           iconSize: [0, 0],
         });
@@ -85,14 +90,15 @@ export default function HeroMap({ active, onSelect }: Props) {
     });
 
     if (!active) {
-      if (home.current) m.flyToBounds(home.current, { paddingTopLeft: [leftPad(), 110], paddingBottomRight: [60, 170], duration: 1.4 });
+      if (home.current) m.flyToBounds(home.current, { ...homePad(el.current?.clientWidth ?? 1200), duration: 1.4 });
       return;
     }
     const a = areas.find((x) => x.name === active);
     if (!a) return;
     const zoom = 14;
     // Pin ko content se hata kar right-center mein rakhna
-    const shift = el.current && el.current.clientWidth > 980 ? leftPad() / 2 - 80 : 0;
+    const w = el.current?.clientWidth ?? 1200;
+    const shift = w > 980 ? homePad(w).paddingTopLeft[0] / 2 - 80 : 0;
     const pt = m.project([a.lat, a.lng], zoom).subtract([shift, 0]);
     m.flyTo(m.unproject(pt, zoom), zoom, { duration: 1.8, easeLinearity: 0.2 });
   }, [active]);

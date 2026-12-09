@@ -344,7 +344,9 @@ img { max-width: 100%; display: block; }
 .map-embed iframe { width: 100%; height: 100%; border: 0; filter: invert(.9) hue-rotate(180deg) saturate(.6); }
 
 /* ── Page transition ── */
-.page-enter { animation: page-in .7s var(--ease) both; }
+/* "backwards": animation khatam hone ke baad koi translate/filter nahi rehta, warna position:fixed (map viewer) toot jata hai */
+.page-enter { animation: page-in .7s var(--ease) backwards; }
+.page-enter:has(.viewer) { animation: none; }
 @keyframes page-in { from { opacity: 0; translate: 0 18px; filter: blur(4px); } to { opacity: 1; translate: 0 0; filter: none; } }
 
 /* ── Cursor spotlight on cards ── */
@@ -502,6 +504,36 @@ img { max-width: 100%; display: block; }
   .footer-bottom { flex-direction: column; gap: 8px; }
   .menu-contact { display: none; }
 }
+/* ── Mobile hero: map ek rounded card, chips horizontal scroll ── */
+@media (max-width: 768px) {
+  .hero { min-height: 0; justify-content: flex-start; padding: 104px 0 34px; }
+  .hero-fade, .scroll-hint { display: none; }
+  .hero-content { order: 1; }
+  .hero-content > * { max-width: none; }
+  .hero-title { font-size: clamp(52px, 15vw, 72px); margin-bottom: 18px; }
+  .hero-lead { font-size: 16px; }
+  .hero-note { font-size: 14px; margin-bottom: 22px; }
+  .hero-ctas { gap: 10px; }
+  .hero-ctas .btn { padding: 13px 18px; font-size: 14px; border-radius: 999px; }
+
+  .hero-map { order: 2; position: relative; inset: auto; height: clamp(250px, 72vw, 360px); margin: 22px 20px 0; border-radius: 24px; border: 1px solid #26344b; box-shadow: 0 30px 50px -30px rgba(0,0,0,.9); z-index: 1; animation: rise .8s .3s var(--ease) both; }
+  .hero-map .leaflet-control-attribution { font-size: 8px; }
+  .map-zoom { top: 12px; right: 12px; }
+  .map-zoom button { width: 32px; height: 32px; }
+  .hero:has(.area-card) .map-zoom { right: 12px; }
+
+  /* Mobile par sirf major pins ke labels; baaki tap/active par */
+  .pin-label { display: none; font-size: 13px; padding: 5px 12px; }
+  .pin.major .pin-label, .pin.is-active .pin-label { display: inline-block; }
+  .pin-dot { width: 15px; height: 15px; }
+
+  .area-card { order: 3; position: relative; top: auto; right: auto; bottom: auto; width: auto; margin: 12px 20px 0; }
+
+  .hero-chips { order: 4; display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 10px; width: 100%; margin: 18px 0 0; padding: 2px 20px 6px; scroll-snap-type: x mandatory; scrollbar-width: none; mask-image: linear-gradient(90deg, transparent 0, #000 20px, #000 calc(100% - 28px), transparent); }
+  .hero-chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; scroll-snap-align: start; padding: 12px 22px; font-size: 14px; font-weight: 500; border-color: rgba(245,197,24,.45); overflow: visible; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
